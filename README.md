@@ -16,7 +16,6 @@ This uses dirty frag exploit to get root access firt to unlock my I2217 on Andro
 - [Requirements and downloads](#requirements-and-downloads)
 - [Unlock workflow](#workflow-establish-compatibility-first)
 - [Windows launcher](#windows-unlock-launcher-experimental)
-- [Technical findings](docs/technical-findings.md)
 - [Credits](#credits)
 
 ## What actually worked
