@@ -16,10 +16,7 @@ This uses dirty frag exploit to get root access firt to unlock my I2217 on Andro
 - [Requirements and downloads](#requirements-and-downloads)
 - [Unlock workflow](#workflow-establish-compatibility-first)
 - [Windows launcher](#windows-unlock-launcher-experimental)
-- [Windows fastboot driver](#windows-adb-works-fastboot-does-not)
-- [Common errors and limits](#common-errors-and-limits)
 - [Technical findings](docs/technical-findings.md)
-- [Contributing a result](#contributing-a-result)
 - [Credits](#credits)
 
 ## What actually worked
@@ -120,7 +117,7 @@ In this test, the backed-up ABL was unpacked offline and the LinuxLoader ARM64 c
 
 On this particular device, the tested change set bytes `0x0d` and `0x0e` of `devinfo` from `00` to `01`. The second flag concerns critical-partition unlocking, so this is broader than changing a display label. The complete file was read back and compared with the expected modified hash before rebooting.
 
-The [Windows launcher](#windows-unlock-launcher-experimental) is restricted to the exact tested build(IQOO neo 7 pro) and requires explicit confirmation; it is not a universal one-click writer. The [upstream research and implementation](https://github.com/DemonKingSwarn/vivo-iqoo-9t-bootloader-unlock/blob/main/docs/guide.md) explain the original method. Review it together with your own bootloader analysis; do not run its device-specific root payload on a different build.
+The [Windows launcher](#windows-unlock-launcher-experimental) supports general inspection and backups, but restricts writes to exact reviewed profiles and requires explicit confirmation; it is not a universal one-click writer. The [upstream research and implementation](https://github.com/DemonKingSwarn/vivo-iqoo-9t-bootloader-unlock/blob/main/docs/guide.md) explain the original method. Review it together with your own bootloader analysis; do not run its device-specific root payload on a different build.
 
 ### 5. Verify the result after booting
 
@@ -143,24 +140,25 @@ Maintained by [harkirat970](https://github.com/harkirat970). Last updated: 28 No
 
 ## Windows unlock launcher (experimental)
 
-The repository now includes `unlock.bat`, backed by a readable PowerShell script. **The automation has not been tested end-to-end on a phone.** It implements the two-byte operation documented above, with additional guards; it is not a universal unlocker.
+The launcher identifies other vivo/iQOO phones and can back up recognized firmware partitions. Unlocking is profile-gated: **the only current write-enabled profile is the exact I2217 build documented above.** The automation remains untested end-to-end on a phone.
 
-Install ADB on PATH, enable USB debugging, authorize the PC, and grant `su` access to the ADB shell using your existing root manager. RootMyVivo must already have provided working root. Charge to at least 50 percent.
+| Command | Behavior |
+| --- | --- |
+| `unlock.bat` | Identify device, firmware, kernel and Android-reported lock state. No root needed. |
+| `unlock.bat -ListProfiles` | List supported profiles offline, without ADB. |
+| `unlock.bat -Backup` | Back up recognized partitions with before/after hash verification. Requires root. |
+| `unlock.bat -Unlock` | Require an exact profile and original partition hashes, back up, then request typed confirmation before writing. |
 
-Run from a terminal in this repository:
+Add `-Serial YOUR_DEVICE_SERIAL` for multiple connected devices. Use `-Help` for help. Install ADB on PATH and authorize USB debugging. Backup and unlock modes require existing root and at least 50 percent battery.
 
-```bat
-unlock.bat
-```
+Backup mode recognizes unsuffixed and `_a`/`_b` names for `devinfo`, `abl`, `boot`, `init_boot`, `vbmeta`, `vendor_boot` and `recovery`. It never guesses block numbers. These backups are not necessarily a complete recovery package for every model. Unknown layouts stop without writes.
 
-Default mode only reads the phone and creates local, hash-verified backups. It requires the exact recorded I2217 fingerprint and the tested original ABL, boot, vbmeta and devinfo hashes. It will reject other builds, already-modified metadata and patched boot images. Do not remove the checks to make another device pass.
+Unlock mode refuses unknown builds, ambiguous profiles, modified stock partitions, unexpected metadata layouts and mismatched candidate hashes. It does not infer compatibility from the brand, chipset or metadata header. There is no force option.
 
-After reviewing the checks and copying the backups to a second location:
+The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags. The launcher never reboots, resets, relocks, disables SELinux or obtains root. If a write/readback fails, do not reboot; preserve the error and backups for diagnosis.
 
-```bat
-unlock.bat -Unlock
-```
+Backups and a device report are stored locally under `backups/`, excluded from Git. Keep a second copy. Do not upload raw partitions or personal device information. Windows execution policy is not bypassed.
 
-You must type `UNLOCK I2217 ERASE DATA` at the prompt. The script stages two bytes, writes the normal and critical unlock flags, and checks the full resulting metadata hash. It does not disable SELinux, obtain root, reboot, reset, or relock the phone.
+### Adding another model
 
-Backups are saved under `backups/` and excluded from Git.
+See [profile contribution requirements](profiles/README.md). A new model needs its own firmware analysis and documented results before writes are supported. Copying a device name or current hashes into the catalog does not establish compatibility.

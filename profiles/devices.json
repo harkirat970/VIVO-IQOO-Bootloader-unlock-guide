@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "iqoo-i2217-16.3.13",
+      "device": "I2217",
+      "fingerprint": "iQOO/I2217/I2217:16/BP2A.250605.031.A3/compiler260710173526:user/release-keys",
+      "algorithm": "devinfo-two-flags-v1",
+      "status": "manual-method-observed-automation-untested",
+      "hashes": {
+        "abl": "343d34ce342feae020609f9f2792ff27ddcc7963aabf4a08748384813b264878",
+        "boot": "a1279a3f5a9727f0648044966f4b65fee8ee37f93a057df4c5b323d1f6c234f8",
+        "vbmeta": "befd5c387c445cf430e7cf9ee9262142f5ebe0bc3160090c9ab1407e6680ee1f",
+        "devinfo": "6bb408ee37b93e9e0a197e40150a8e71d86c9bc8ac69d1767d180094fe680743"
+      },
+      "patchedHash": "c0b62d6399056712790de4c609376beba6d3c3f5b787f464b1e0ec6784863fc6",
+      "requiredBackups": [
+        "devinfo",
+        "abl",
+        "boot",
+        "vbmeta",
+        "vendor_boot",
+        "recovery"
+      ]
+    }
+  ]
+}
