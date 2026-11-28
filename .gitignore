@@ -1,0 +1,18 @@
+# Never publish device backups, downloaded tools, or root payloads.
+*.img
+*.bin
+*.elf
+*.efi
+*.apk
+*.zip
+*.exe
+*.dll
+*.ko
+*.log
+*.pem
+*.key
+*backup*/
+__pycache__/
+.env
+.DS_Store
+Thumbs.db
