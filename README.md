@@ -154,7 +154,7 @@ Backup mode recognizes unsuffixed and `_a`/`_b` names for `devinfo`, `abl`, `boo
 
 Unlock mode refuses unknown builds, ambiguous profiles, modified stock partitions, unexpected metadata layouts and mismatched candidate hashes. It does not infer compatibility from the brand, chipset or metadata header. There is no force option.
 
-The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags. The launcher never reboots, resets, relocks, disables SELinux or obtains root. If a write/readback fails, do not reboot; preserve the error and backups for diagnosis.
+The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags.
 
 Backups and a device report are stored locally under `backups/`, excluded from Git. Keep a second copy. Do not upload raw partitions or personal device information. Windows execution policy is not bypassed.
 
