@@ -1,29 +1,48 @@
 # vivo / iQOO bootloader unlock notes
 
-**A documented unlock on the iQOO Neo 7 Pro (I2217), with the failures included.**
+**How I unlocked the bootloader on my iQOO Neo 7 Pro (I2217).**
 
-This started as an attempt to get Android 16's Linux Terminal working. The bootloader was unlocked successfully, but KVM remained unavailable. Later, restoring the original lock metadata made fastboot report a locked device, followed by a bootloop. That distinction matters: this is a record of one device and firmware, not a universal vivo unlock tool.
+I used existing root access to unlock my I2217 on Android 16. This guide covers the firmware I tested, the backups and bootloader checks, and how I verified the unlocked state. I have only tested the device and build listed below; this is not a universal vivo unlock tool.
 
 <a href="https://t.me/Deadgroupchat2"><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Telegram_2019_Logo.svg" width="28" height="28" alt="Telegram"></a> **[Community support on Telegram](https://t.me/Deadgroupchat2)** · [Report a reproducible result](https://github.com/harkirat970/VIVO-IQOO-Bootloader-unlock-guide/issues/new?template=compatibility-report.md)
 
 > **Read before trying anything:** unlocking required a reset in this test. Relocking caused a bootloop and recovery is not yet confirmed. Do not follow this as a relocking guide. Keep your own original partition backups off the phone. Never flash another person's `devinfo`, bootloader, or patched boot image.
 
+## Table of contents
+
+- [What actually worked](#what-actually-worked)
+- [Screenshots](#screenshots)
+- [Compatibility](#compatibility)
+- [Requirements and downloads](#requirements-and-downloads)
+- [Unlock workflow](#workflow-establish-compatibility-first)
+- [Windows fastboot driver](#windows-adb-works-fastboot-does-not)
+- [Common errors and limits](#common-errors-and-limits)
+- [Technical findings](docs/technical-findings.md)
+- [Contributing a result](#contributing-a-result)
+- [Credits](#credits)
+
 ## What actually worked
 
 | Operation | Result on this phone |
 | --- | --- |
-| Root access before unlocking | Available; owner identified the method as RootMyVivo. Exact app version/payload was not recorded. |
-| Changing the two inspected `devinfo` unlock flags | Written and verified; Android subsequently reported unlocked/orange after the owner completed recovery/setup. |
+| Root access before unlocking | I used [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo). I did not record the exact app version/payload. |
+| Changing the two inspected `devinfo` unlock flags | Written and verified; my phone reported unlocked/orange after recovery/setup. |
 | Fastboot access | Working after assigning a Windows bootloader driver. |
-| KernelSU 3.3.1 boot patch | Image generated and flashed; original kernel bytes preserved. Owner reported recovery afterward. Persistent root was **not verified**. |
-| Magisk ZIP sideload | Not performed: no ADB sideload connection was available. The supplied ZIP was Magisk Delta. |
-| Native Android Linux Terminal / KVM | **Not working.** No `/dev/kvm` or usable AVF VM support was observed. |
-| Custom recovery | No verified I2217-specific image was found in the sources checked. |
-| Relocking | Fastboot reported `unlocked:no`, then the owner reported a bootloop. **Not a successful recovery or supported procedure.** |
+| Relocking | Fastboot reported `unlocked:no`, then my phone bootlooped. **Not a successful recovery or supported procedure.** |
+
+## Screenshots
+
+These are screenshots from my phone. The developer-options screen shows the unlocked state; the other two record the integrity result and root permission profile shown at the time.
+
+| Bootloader status | Play Integrity result | Root permission profile |
+| --- | --- | --- |
+| <img src="assets/screenshots/bootloader-unlocked.png" width="230" alt="Developer options: Bootloader is already unlocked"> | <img src="assets/screenshots/play-integrity.png" width="230" alt="Basic integrity passes; device and strong integrity fail"> | <img src="assets/screenshots/root-app-profile.png" width="230" alt="Magisk Delta app profile with Superuser permission enabled"> |
+
+The integrity screenshot shows **basic integrity passing**, with **device and strong integrity failing**. It is one result from this setup, not a guarantee for other devices. The app-profile screenshot shows a permission toggle; it does not establish that Magisk itself was installed as the root provider or that root survives a reboot.
 
 ## Compatibility
 
-Only the following device/build was directly investigated here:
+This is the device and firmware I tested:
 
 | Field | Recorded value |
 | --- | --- |
@@ -47,11 +66,10 @@ The [iQOO 9T research by DemonKingSwarn](https://github.com/DemonKingSwarn/vivo-
 - A reliable USB data cable and PC. Confirm both ADB and fastboot connectivity **before** modifying metadata.
 - [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) for `adb` and `fastboot`.
 - On Windows, a compatible signed bootloader USB driver. See [Google USB Driver](https://developer.android.com/studio/run/win-usb) and [OEM driver instructions](https://developer.android.com/studio/run/oem-usb). Google's package is not a promise of support for every vivo USB ID.
-- Existing, working root for the method investigated here. [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo) was the owner's reported source of root, but this repository does not verify its current release, payload, or vulnerability compatibility with I2217.
+- Existing, working root. I used [RootMyVivo — GitHub repository](https://github.com/zenyxx-xd/RootMyVivo). Check that project's current device/build support before trying it; my exact app version and payload were not recorded.
 - Your own original firmware and off-device backups, including boot, recovery, vendor_boot, vbmeta and devinfo as applicable. A partition backup is not a backup of photos, accounts or app data.
 - For bootloader analysis: [Python](https://www.python.org/downloads/), [Capstone](https://www.capstone-engine.org/) and [pefile](https://github.com/erocarrera/pefile). These are analysis tools, not unlock programs.
 
-Optional, separate rooting projects: [KernelSU installation](https://kernelsu.org/guide/installation.html) · [Official Magisk installation](https://topjohnwu.github.io/Magisk/install.html). Neither is necessary to keep a bootloader unlocked, and neither enables KVM by itself.
 
 ## Workflow: establish compatibility first
 
@@ -148,21 +166,11 @@ Treat this as an observed workaround for this setup, not a universal driver reci
 
 The fastboot client attempted a read that this bootloader did not implement. In the captured output, the subsequent `Sending 'boot'` and `Writing 'boot'` both returned `OKAY`. The fetch failure did not prevent that write. Successful writing still says nothing about whether the image will boot.
 
-### Patched boot image returns to recovery
-
-This happened after the KernelSU experiment. The patch preserved the original kernel, but persistent root and a normal boot were not confirmed. Do not call a patched image “compatible” based on its size, KMI, or successful flash alone. Diagnose the recovery message and use your own stock firmware for restoration.
-
 ### Relocking is not an undo button
 
-**Do not use this repository as a relock procedure.** In this session, the owner reported restoring stock boot. Restoring the original devinfo later changed fastboot's state to `unlocked:no`, but the phone then bootlooped. The final recovery outcome remains unconfirmed.
+**Do not use this repository as a relock procedure.** I restored stock boot before attempting to relock. Restoring the original devinfo later changed fastboot's state to `unlocked:no`, but the phone then bootlooped. The final recovery outcome remains unconfirmed.
 
 Possible data-state or verified-boot causes were discussed, but neither was established. A stock boot image alone is not proof that all verified partitions and metadata are suitable for relocking. No tested, complete relock-and-recovery workflow is claimed here.
-
-### Unlocking did not enable KVM
-
-`CONFIG_KVM=y` was already present. `/dev/kvm` was absent, Gunyah-related vendor components were loaded, and Android's VM utility reported that VMs were unsupported. The Terminal app reported: `Non-protected VMs are not supported on this device.`
-
-A firmware/hypervisor integration problem remains; changing the bootloader lock flag or spoofing a VM-support property does not fix it. See [Android AVF use cases](https://source.android.com/docs/core/virtualization/usecases) and [Qualcomm virtualization documentation](https://docs.qualcomm.com/bundle/publicresource/topics/80-70022-3/virtualization.html).
 
 ## Contributing a result
 
@@ -173,7 +181,8 @@ Never upload IMEI/serial numbers, account information, private keys, full bugrep
 ## Credits
 
 - [DemonKingSwarn's iQOO 9T bootloader research](https://github.com/DemonKingSwarn/vivo-iqoo-9t-bootloader-unlock) — the original reference for the devinfo method used in this investigation.
-- [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools), [KernelSU](https://github.com/tiann/KernelSU), and [Magisk](https://github.com/topjohnwu/Magisk) — their respective maintainers.
+- [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo) — the project I used for root access.
+- [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools) — ADB and fastboot.
 - Telegram artwork: [Telegram 2019 Logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Telegram_2019_Logo.svg). Used as a link to the community group; no affiliation with Telegram or vivo is implied.
 
 Maintained by [harkirat970](https://github.com/harkirat970). Last updated: 28 November 2026.

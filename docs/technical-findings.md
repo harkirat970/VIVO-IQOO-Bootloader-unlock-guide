@@ -27,15 +27,13 @@ This supports the interpretation of these flags for the examined build. It is no
 
 The original metadata was backed up to the PC. Only offsets `0x0d` and `0x0e` changed for the unlock attempt. A full SHA-256 comparison verified the expected modified contents before reboot. Android later reported the unlocked state, and fastboot independently reported `unlocked:yes`.
 
-The stock boot image was 100663296 bytes (96 MiB), header v4. A KernelSU 3.3.1 patch used its `android12-5.10` module. Comparing the kernel payload hashes showed identical original and patched kernel bytes. The owner subsequently reported recovery, so the patch was not validated as a working persistent-root installation.
-
-Later, `fastboot flashing lock` returned `unknown command`. Restoring the actual original devinfo backup and restarting the bootloader resulted in `unlocked:no`. Android then bootlooped. The original boot restoration was reported by the owner; the complete on-device verified partition set was not independently checked before relocking. This is an unresolved failure, not evidence of a safe relock procedure.
+Later, `fastboot flashing lock` returned `unknown command`. Restoring the actual original devinfo backup and restarting the bootloader resulted in `unlocked:no`. Android then bootlooped. I restored stock boot beforehand, but did not verify the complete on-device partition set before relocking. This is an unresolved failure, not evidence of a safe relock procedure.
 
 ## Evidence limits
 
 - No serial numbers, raw images, private device backups, or executable unlock payloads are published.
 - Exact RootMyVivo version and exploit payload were not recorded. Do not infer that its current releases support this build.
-- No successful KVM, custom recovery, Magisk sideload, or persistent KernelSU installation was established.
+- These findings concern bootloader unlocking; the screenshots do not prove persistent root or general firmware compatibility.
 - No final successful boot after relocking was confirmed at publication time.
 - Stock recovery was reachable through `fastboot reboot recovery`; its final UI and repair result were not captured.
 
