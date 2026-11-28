@@ -31,24 +31,24 @@ if errorlevel 2 goto backup
 if errorlevel 1 goto inspect
 goto done
 :inspect
-powershell.exe -NoProfile -File "%script%"
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%"
 goto result
 :backup
-powershell.exe -NoProfile -File "%script%" -Backup
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%" -Backup
 goto result
 :profiles
-powershell.exe -NoProfile -File "%script%" -ListProfiles
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%" -ListProfiles
 goto result
 :unlock
 echo.
 echo This requires existing root and an exact reviewed firmware profile.
 echo The PowerShell script makes verified backups and asks for confirmation.
 echo It may erase data or leave the phone unable to boot.
-powershell.exe -NoProfile -File "%script%" -Unlock
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%" -Unlock
 goto result
 :experimental
 echo Experimental mode is NOT verified for other models and may cause boot failure.
-powershell.exe -NoProfile -File "%script%" -Unlock -ExperimentalSharedBootloader
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%" -Unlock -ExperimentalSharedBootloader
 goto result
 :connections
 where adb.exe >nul 2>&1
@@ -72,8 +72,9 @@ echo.
 echo CLI: unlock.bat -Serial YOUR_SERIAL -Backup
 echo CLI: unlock.bat -ListProfiles
 echo.
-echo If Windows blocks PowerShell scripts, review your execution policy.
-echo This launcher does not change that policy.
+echo RemoteSigned is requested only for this PowerShell process.
+echo User and system execution policies are not changed.
+echo Organization policy or Internet-marked unsigned files may still block execution.
 pause
 goto menu
 :result
@@ -83,7 +84,7 @@ if not "%result%"=="0" echo Operation stopped with an error. Read the message ab
 pause
 goto menu
 :arguments
-powershell.exe -NoProfile -File "%script%" %*
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%script%" %*
 set "result=%errorlevel%"
 exit /b %result%
 :done

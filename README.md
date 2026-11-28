@@ -153,7 +153,7 @@ Unlock mode refuses unknown builds, ambiguous profiles, modified stock partition
 
 The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags.
 
-Backups and a device report are stored locally under `backups/`, excluded from Git. Keep a second copy. Do not upload raw partitions or personal device information. Windows execution policy is not bypassed.
+Backups and a device report are stored locally under `backups/`, excluded from Git. Keep a second copy. Do not upload raw partitions or personal device information. The launcher requests `RemoteSigned` for its child PowerShell process only. It does not persistently change CurrentUser or LocalMachine policy, and organization Group Policy still takes precedence.
 
 ### Adding another model
 
@@ -168,3 +168,9 @@ Menu **7**, or `unlock.bat -Unlock -ExperimentalSharedBootloader`, allows a diff
 **Other models are untested. Matching ABL/devinfo does not guarantee a successful boot, intact data, or recoverability. A reset or bootloop is possible.** This option still requires root, at least 50 percent battery, all six required partition backups, a candidate metadata hash check and an explicit model-specific warning confirmation. It preserves the other device's own boot/vbmeta images rather than requiring the I2217 versions, and verifies they have not changed before writing.
 
 If ABL/devinfo differs, the script stops without writing. Do not disable those checks. This option does not add support for A/B layouts without the required unsuffixed partitions or for unrelated unlock schemes. It never reboots or relocks automatically. No successful other-model result is claimed.
+
+### Windows says “running scripts is disabled”
+
+Update `unlock.bat` to the latest version and restart it. Each script invocation now uses `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ...`; this applies only to that process. No administrator access or permanent execution-policy change is needed.
+
+If an unsigned file downloaded from the Internet is still blocked, review the script first, then use **Properties → Unblock** on that trusted script if Windows offers it. Do not unblock unknown scripts or recursively unblock unrelated downloads. If your organization enforces a policy, contact its administrator instead of trying to override it.
