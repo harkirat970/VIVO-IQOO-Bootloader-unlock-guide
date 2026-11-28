@@ -6,7 +6,7 @@ This uses dirty frag exploit to get root access first to unlock my I2217 on Andr
 
 <a href="https://t.me/Deadgroupchat2"><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Telegram_2019_Logo.svg" width="28" height="28" alt="Telegram"></a> **[Community support on Telegram](https://t.me/Deadgroupchat2)** · [Report a reproducible result](https://github.com/harkirat970/VIVO-IQOO-Bootloader-unlock-guide/issues/new?template=compatibility-report.md)
 
-> **Read before trying anything:** unlocking required a reset in this test. Relocking caused a bootloop and recovery is not yet confirmed. Do not follow this as a relocking guide. Keep your own original partition backups off the phone. Never flash another person's `devinfo`, bootloader, or patched boot image.
+> **Read before trying anything:** unlocking required a reset in this test. Do not follow this as a relo> **Read before trying anything:** unlocking required a reset in this test. Relocking caused a bootloop and recovery is not yet confirmed. Do not follow this as a relocking guide. Keep your own original partition backups off the phone. Never flash another person's `devinfo`, bootloader, or patched boot image.cking guide. Keep your own original partition backups off the phone. Never flash another person's `devinfo`, bootloader, or patched boot image.
 
 ## Table of contents
 
@@ -29,7 +29,6 @@ This uses dirty frag exploit to get root access first to unlock my I2217 on Andr
 
 These are screenshots from my phone.
 
-| Bootloader status | Play Integrity result | Root permission profile |
 | --- | --- | --- |
 | <img src="assets/screenshots/bootloader-unlocked.png" width="230" alt="Developer options: Bootloader is already unlocked"> | <img src="assets/screenshots/play-integrity.png" width="230" alt="Basic integrity passes; device and strong integrity fail"> | <img src="assets/screenshots/root-app-profile.png" width="230" alt="Magisk Delta app profile with Superuser permission enabled"> |
 
