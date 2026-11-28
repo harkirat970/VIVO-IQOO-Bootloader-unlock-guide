@@ -139,7 +139,7 @@ Maintained by [harkirat970](https://github.com/harkirat970). Last updated: 28 No
 
 ## Windows unlock launcher (experimental)
 
-Double-click `unlock.bat` to open an interactive menu. The launcher can inspect Android devices from any manufacturer through authorized ADB, and can back up recognized firmware partitions when root and the expected partition interface are available. This is broader diagnostic support, not a claim of universal unlocking. Unlocking is profile-gated: **the only current write-enabled profile is the exact I2217 build documented above.** The automation remains untested end-to-end on a phone.
+Double-click `unlock.bat` to open an interactive menu. The launcher can inspect Android devices from any manufacturer through authorized ADB, and can back up recognized firmware partitions when root and the expected partition interface are available. This is broader diagnostic support, not a claim of universal unlocking. Normal unlocking is profile-gated: **the only tested model/build is the I2217 documented above.** Menu option 7 adds an explicitly experimental path for other vivo/iQOO devices with identical ABL and original devinfo hashes. The automation remains untested end-to-end on a phone.
 
 | Command | Behavior |
 | --- | --- |
@@ -162,4 +162,12 @@ Backups and a device report are stored locally under `backups/`, excluded from G
 
 See [profile contribution requirements](profiles/README.md). A new model needs its own firmware analysis and documented results before writes are supported. Copying a device name or current hashes into the catalog does not establish compatibility.
 
-The menu does not reboot devices to switch modes. Phones without ADB, working root, or recognizable `/dev/block/by-name` partitions may only support connection checks or identification. Samsung download mode and vendor-specific unlock approval tools are not implemented. Selecting Unlock still requires a matching reviewed profile; there is no all-device write mode.
+The menu does not reboot devices to switch modes. Phones without ADB, working root, or recognizable `/dev/block/by-name` partitions may only support connection checks or identification. Samsung download mode and vendor-specific unlock approval tools are not implemented. The regular Unlock option still requires an exact profile. Experimental mode requires identical reference bootloader and metadata hashes; there is no arbitrary-device write mode.
+
+### Experimental other-model option
+
+Menu **7**, or `unlock.bat -Unlock -ExperimentalSharedBootloader`, allows a different vivo/iQOO model or firmware **only if its complete ABL and original devinfo hashes match the inspected I2217 reference**. It does not accept merely the same chipset, header or similar-looking bootloader. Normal mode keeps its existing exact-model/build checks.
+
+**Other models are untested. Matching ABL/devinfo does not guarantee a successful boot, intact data, or recoverability. A reset or bootloop is possible.** This option still requires root, at least 50 percent battery, all six required partition backups, a candidate metadata hash check and an explicit model-specific warning confirmation. It preserves the other device's own boot/vbmeta images rather than requiring the I2217 versions, and verifies they have not changed before writing.
+
+If ABL/devinfo differs, the script stops without writing. Do not disable those checks. This option does not add support for A/B layouts without the required unsuffixed partitions or for unrelated unlock schemes. It never reboots or relocks automatically. No successful other-model result is claimed.

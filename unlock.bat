@@ -14,13 +14,15 @@ echo  3. List verified unlock profiles (offline)
 echo  4. Unlock using an exact verified profile
 echo  5. Check ADB and fastboot connections
 echo  6. Requirements and help
+echo  7. Experimental other vivo/iQOO model (same bootloader only)
 echo  0. Exit
 echo.
 echo Inspection supports Android devices with working ADB.
-echo Unlocking is NOT universal. Unknown profiles are refused.
+echo Unlocking is NOT universal. Unknown bootloaders are refused.
 echo.
-choice /C 1234560 /N /M "Choose an option: "
-if errorlevel 7 goto done
+choice /C 12345670 /N /M "Choose an option: "
+if errorlevel 8 goto done
+if errorlevel 7 goto experimental
 if errorlevel 6 goto help
 if errorlevel 5 goto connections
 if errorlevel 4 goto unlock
@@ -43,6 +45,10 @@ echo This requires existing root and an exact reviewed firmware profile.
 echo The PowerShell script makes verified backups and asks for confirmation.
 echo It may erase data or leave the phone unable to boot.
 powershell.exe -NoProfile -File "%script%" -Unlock
+goto result
+:experimental
+echo Experimental mode is NOT verified for other models and may cause boot failure.
+powershell.exe -NoProfile -File "%script%" -Unlock -ExperimentalSharedBootloader
 goto result
 :connections
 where adb.exe >nul 2>&1

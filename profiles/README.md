@@ -14,3 +14,5 @@ To propose a profile, provide:
 Profiles are matched by device plus fingerprint, then by partition hashes. Unsupported/ambiguous profiles fail closed. Review the entire script and catalog from a trusted revision before executing it; local files are not cryptographically signed.
 
 Never submit raw partition images, serials, IMEIs, account information or root payloads. The existing profile records a manually observed unlock; its automation remains untested on a live phone. Relocking is not implemented.
+
+Experimental shared-bootloader mode is a separate opt-in route for an unlisted vivo/iQOO build with byte-identical reference ABL and devinfo. It is not a verified compatibility profile. Document any results independently; matching hashes alone do not prove boot compatibility.

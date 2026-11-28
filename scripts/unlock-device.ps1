@@ -1,13 +1,14 @@
 # Android inspection and profile-gated vivo/iQOO unlock. Never auto-reboots.
 [CmdletBinding()]
-param([switch]$Unlock, [switch]$Backup, [switch]$ListProfiles, [string]$Serial, [switch]$Help)
+param([switch]$Unlock, [switch]$ExperimentalSharedBootloader, [switch]$Backup, [switch]$ListProfiles, [string]$Serial, [switch]$Help)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($Help) {
-    Write-Host 'unlock.bat [-Serial DEVICE] [-Backup | -Unlock] [-ListProfiles]'
+    Write-Host 'unlock.bat [-Serial DEVICE] [-Backup | -Unlock [-ExperimentalSharedBootloader]] [-ListProfiles]'
     Write-Host 'Default: identification only. -Backup saves available firmware partitions. -Unlock requires an exact profile and typed confirmation.'
     exit 0
 }
+if ($ExperimentalSharedBootloader -and -not $Unlock) { throw '-ExperimentalSharedBootloader requires -Unlock' }
 $repo = Split-Path $PSScriptRoot -Parent
 $catalog = Get-Content -Raw -LiteralPath (Join-Path $repo 'profiles/devices.json') | ConvertFrom-Json
 if ($catalog.schemaVersion -ne 1) { throw 'Unsupported profile catalog version' }
@@ -108,6 +109,17 @@ try {
     $profile = $null
     if ($matching.Count -eq 1) { $profile = $matching[0]; Write-Host "Candidate profile: $($profile.id). Partition hashes still need verification." }
     else { Write-Host 'No verified unlock profile. Inspection and optional backups only.' }
+    $sharedMode = $false
+    if ($Unlock -and -not $profile -and $ExperimentalSharedBootloader) {
+        if ($manufacturer -notmatch '^(vivo|iqoo)$' -and $brand -notmatch '^(vivo|iqoo)$') { throw 'Experimental shared-bootloader mode is limited to vivo/iQOO' }
+        $templates = @($profiles | Where-Object { $_.id -ceq 'iqoo-i2217-16.3.13' })
+        if ($templates.Count -ne 1) { throw 'Missing or ambiguous reference bootloader profile' }
+        $profile = $templates[0]
+        $sharedMode = $true
+        Write-Host 'EXPERIMENTAL OTHER MODEL: no successful unlock/boot has been verified on this device.' -ForegroundColor Yellow
+        Write-Host 'This requires byte-identical reference ABL and devinfo. Shared code does not guarantee a working boot.' -ForegroundColor Yellow
+        Write-Host 'A reset, bootloop or loss of recovery access is possible. Do not use this on your primary phone.' -ForegroundColor Yellow
+    }
     if ($Unlock -and -not $profile) { throw 'Unlock refused: no exact device/build profile. Nothing was written.' }
     if (-not $Unlock -and -not $Backup) { Write-Host 'Inspection complete. Use -Backup for local firmware backups; root is required.'; exit 0 }
     if ((Invoke-Adb @('shell','su','-c','id')) -notmatch 'uid=0\(') { throw 'Working root is required' }
@@ -115,7 +127,9 @@ try {
     if ($battery -notmatch '(?m)^\s*level:\s*(\d+)\s*$' -or [int]$Matches[1] -lt 50) { throw 'Charge the phone to at least 50 percent' }
     $pins = @{}
     if ($Unlock) {
-        foreach ($part in @('abl','boot','vbmeta','devinfo')) { $pins[$part] = $profile.hashes.$part }
+        $pinNames = @('abl','boot','vbmeta','devinfo')
+        if ($sharedMode) { $pinNames = @('abl','devinfo') }
+        foreach ($part in $pinNames) { $pins[$part] = $profile.hashes.$part }
     }
     foreach ($part in $pins.Keys) {
         if ((Get-RemoteHash $part) -ne $pins[$part]) { throw "$part differs from the tested original. Do not bypass this check." }
@@ -137,6 +151,11 @@ try {
     foreach ($part in $available) {
         $manifest[$part] = Backup-Partition $part (Join-Path $folder "$part.img")
     }
+    if ($sharedMode) {
+        # Keep these device-specific images unchanged between backup and write.
+        $pins['boot'] = $manifest['boot']
+        $pins['vbmeta'] = $manifest['vbmeta']
+    }
     $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $folder 'sha256.json') -Encoding ASCII
     Write-Host "Original backups: $folder"
     if (-not $Unlock) {
@@ -147,6 +166,7 @@ try {
     Write-Host 'This changes BOTH normal and critical unlock flags. It may require a factory reset.'
     Write-Host 'Copy the backup folder to a second safe location now. A backup does not guarantee recovery.'
     $phrase = "UNLOCK $model ERASE DATA"
+    if ($sharedMode) { $phrase = "EXPERIMENTAL $model I ACCEPT BOOT FAILURE AND DATA LOSS" }
     $answer = Read-Host "Type $phrase to proceed"
     if ($answer -cne $phrase) { throw 'Cancelled; no write attempted' }
     # Recheck the selected device and all pinned inputs immediately before mutation.
