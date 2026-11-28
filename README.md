@@ -161,8 +161,6 @@ After reviewing the checks and copying the backups to a second location:
 unlock.bat -Unlock
 ```
 
-You must type `UNLOCK I2217 ERASE DATA` at the prompt. The script stages two bytes, writes the normal and critical unlock flags, and checks the full resulting metadata hash. It does not disable SELinux, obtain root, reboot, reset, or relock the phone. A verified write is not proof of a successful boot. If a write or readback fails, do not reboot; preserve the error and original backups for diagnosis.
+You must type `UNLOCK I2217 ERASE DATA` at the prompt. The script stages two bytes, writes the normal and critical unlock flags, and checks the full resulting metadata hash. It does not disable SELinux, obtain root, reboot, reset, or relock the phone.
 
-For multiple devices, use `unlock.bat -Serial YOUR_DEVICE_SERIAL`; add `-Unlock` only for the explicit write mode. Use `unlock.bat -Help` for help. If Windows execution policy blocks the script, review your local policy; the launcher does not bypass it.
-
-Backups are saved under `backups/` and excluded from Git. They include personal device firmware metadata and must not be uploaded to issues or Telegram.
+Backups are saved under `backups/` and excluded from Git.
