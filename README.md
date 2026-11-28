@@ -24,8 +24,6 @@ This uses dirty frag exploit to get root access firt to unlock my I2217 on Andro
 | --- | --- |
 | Root access before unlocking | I used [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo). I did not record the exact app version/payload. |
 | Changing the two inspected `devinfo` unlock flags | Written and verified; my phone reported unlocked/orange after recovery/setup. |
-| Fastboot access | Working after assigning a Windows bootloader driver. |
-| Relocking | Fastboot reported `unlocked:no`, then my phone bootlooped. **Not a successful recovery or supported procedure.** |
 
 ## Screenshots
 
