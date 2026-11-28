@@ -15,6 +15,7 @@ I used existing root access to unlock my I2217 on Android 16. This guide covers 
 - [Compatibility](#compatibility)
 - [Requirements and downloads](#requirements-and-downloads)
 - [Unlock workflow](#workflow-establish-compatibility-first)
+- [Windows launcher](#windows-unlock-launcher-experimental)
 - [Windows fastboot driver](#windows-adb-works-fastboot-does-not)
 - [Common errors and limits](#common-errors-and-limits)
 - [Technical findings](docs/technical-findings.md)
@@ -132,7 +133,7 @@ See [technical findings](docs/technical-findings.md) for the observed layout and
 
 On this particular device, the tested change set bytes `0x0d` and `0x0e` of `devinfo` from `00` to `01`. The second flag concerns critical-partition unlocking, so this is broader than changing a display label. The complete file was read back and compared with the expected modified hash before rebooting.
 
-This repository intentionally provides no universal one-click writer. The [upstream research and implementation](https://github.com/DemonKingSwarn/vivo-iqoo-9t-bootloader-unlock/blob/main/docs/guide.md) explain the original method. Review it together with your own bootloader analysis; do not run its device-specific root payload on a different build.
+The [Windows launcher](#windows-unlock-launcher-experimental) is restricted to the exact tested build and requires explicit confirmation; it is not a universal one-click writer. The [upstream research and implementation](https://github.com/DemonKingSwarn/vivo-iqoo-9t-bootloader-unlock/blob/main/docs/guide.md) explain the original method. Review it together with your own bootloader analysis; do not run its device-specific root payload on a different build.
 
 ### 5. Verify the result after booting
 
@@ -176,7 +177,7 @@ Possible data-state or verified-boot causes were discussed, but neither was esta
 
 Open a [compatibility report](https://github.com/harkirat970/VIVO-IQOO-Bootloader-unlock-guide/issues/new?template=compatibility-report.md) with the model, region, full firmware build, kernel, method used, and actual post-reboot outcome. Include failures as well as successes. Distinguish your own test from a report you found elsewhere.
 
-Never upload IMEI/serial numbers, account information, private keys, full bugreports, raw partitions, or another person's firmware backups. This repository contains documentation only; there are no bundled root exploits or prepatched images.
+Never upload IMEI/serial numbers, account information, private keys, full bugreports, raw partitions, or another person's firmware backups. This repository includes documentation and an experimental guarded unlock launcher. It includes no root exploits or prepatched images.
 
 ## Credits
 
@@ -186,3 +187,29 @@ Never upload IMEI/serial numbers, account information, private keys, full bugrep
 - Telegram artwork: [Telegram 2019 Logo on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Telegram_2019_Logo.svg). Used as a link to the community group; no affiliation with Telegram or vivo is implied.
 
 Maintained by [harkirat970](https://github.com/harkirat970). Last updated: 28 November 2026.
+
+## Windows unlock launcher (experimental)
+
+The repository now includes `unlock.bat`, backed by a readable PowerShell script. **The automation has not been tested end-to-end on a phone.** It implements the two-byte operation documented above, with additional guards; it is not a universal unlocker.
+
+Install ADB on PATH, enable USB debugging, authorize the PC, and grant `su` access to the ADB shell using your existing root manager. RootMyVivo must already have provided working root. Charge to at least 50 percent.
+
+Run from a terminal in this repository:
+
+```bat
+unlock.bat
+```
+
+Default mode only reads the phone and creates local, hash-verified backups. It requires the exact recorded I2217 fingerprint and the tested original ABL, boot, vbmeta and devinfo hashes. It will reject other builds, already-modified metadata and patched boot images. Do not remove the checks to make another device pass.
+
+After reviewing the checks and copying the backups to a second location:
+
+```bat
+unlock.bat -Unlock
+```
+
+You must type `UNLOCK I2217 ERASE DATA` at the prompt. The script stages two bytes, writes the normal and critical unlock flags, and checks the full resulting metadata hash. It does not disable SELinux, obtain root, reboot, reset, or relock the phone. A verified write is not proof of a successful boot. If a write or readback fails, do not reboot; preserve the error and original backups for diagnosis.
+
+For multiple devices, use `unlock.bat -Serial YOUR_DEVICE_SERIAL`; add `-Unlock` only for the explicit write mode. Use `unlock.bat -Help` for help. If Windows execution policy blocks the script, review your local policy; the launcher does not bypass it.
+
+Backups are saved under `backups/` and excluded from Git. They include personal device firmware metadata and must not be uploaded to issues or Telegram.
