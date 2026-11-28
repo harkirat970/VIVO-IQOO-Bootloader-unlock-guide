@@ -1,4 +1,4 @@
-# Vivo/iQOO inspection and profile-gated unlock. Never auto-reboots.
+# Android inspection and profile-gated vivo/iQOO unlock. Never auto-reboots.
 [CmdletBinding()]
 param([switch]$Unlock, [switch]$Backup, [switch]$ListProfiles, [string]$Serial, [switch]$Help)
 $ErrorActionPreference = 'Stop'
@@ -71,7 +71,7 @@ function Backup-Partition([string]$Partition, [string]$Destination) {
     return $local
 }
 try {
-    Write-Host 'Vivo/iQOO diagnostics and experimental profile-gated unlock. Reset/data loss and boot failure are possible.'
+    Write-Host 'Android diagnostics and experimental profile-gated unlock. Reset/data loss and boot failure are possible.'
     Write-Host 'Existing root is required. Relocking is NOT supported by this script.'
     $script:adb = (Get-Command adb.exe -ErrorAction Stop).Source
     $inventory = & $script:adb devices
@@ -81,8 +81,15 @@ try {
         if ($Serial -notin $ready) { throw 'Selected device is not authorized and online in ADB' }
         $script:device = $Serial
     } else {
-        if ($ready.Count -ne 1) { throw 'Connect exactly one authorized phone, or use -Serial' }
-        $script:device = $ready[0]
+        if ($ready.Count -eq 0) { throw 'No authorized Android device in ADB. Use the connections menu; fastboot is a separate mode.' }
+        if ($ready.Count -eq 1) { $script:device = $ready[0] }
+        else {
+            for ($n=0; $n -lt $ready.Count; $n++) { Write-Host "$($n+1). $($ready[$n])" }
+            $selection = Read-Host 'Select the device number (or use -Serial from the command line)'
+            $index = 0
+            if (-not [int]::TryParse($selection,[ref]$index) -or $index -lt 1 -or $index -gt $ready.Count) { throw 'Invalid device selection' }
+            $script:device = $ready[$index-1]
+        }
     }
     if ($script:device -notmatch '^[A-Za-z0-9._:-]+$') { throw 'Unsupported serial syntax' }
     $model = Invoke-Adb @('shell','getprop','ro.product.device')
@@ -96,7 +103,6 @@ try {
         verifiedBoot=(Invoke-Adb @('shell','getprop','ro.boot.verifiedbootstate'))
     }
     $report | ConvertTo-Json | Write-Host
-    if ($manufacturer -notmatch '^(vivo|iqoo)$' -and $brand -notmatch '^(vivo|iqoo)$') { throw 'This launcher is for vivo/iQOO devices' }
     $matching = @($profiles | Where-Object { $_.device -ceq $model -and $_.fingerprint -ceq $fingerprint })
     if ($matching.Count -gt 1) { throw 'Ambiguous profiles; refusing operation' }
     $profile = $null

@@ -139,16 +139,16 @@ Maintained by [harkirat970](https://github.com/harkirat970). Last updated: 28 No
 
 ## Windows unlock launcher (experimental)
 
-The launcher identifies other vivo/iQOO phones and can back up recognized firmware partitions. Unlocking is profile-gated: **the only current write-enabled profile is the exact I2217 build documented above.** The automation remains untested end-to-end on a phone.
+Double-click `unlock.bat` to open an interactive menu. The launcher can inspect Android devices from any manufacturer through authorized ADB, and can back up recognized firmware partitions when root and the expected partition interface are available. This is broader diagnostic support, not a claim of universal unlocking. Unlocking is profile-gated: **the only current write-enabled profile is the exact I2217 build documented above.** The automation remains untested end-to-end on a phone.
 
 | Command | Behavior |
 | --- | --- |
-| `unlock.bat` | Identify device, firmware, kernel and Android-reported lock state. No root needed. |
+| `unlock.bat` | Open the menu: inspect, back up, list profiles, unlock, connection checks, help or exit. |
 | `unlock.bat -ListProfiles` | List supported profiles offline, without ADB. |
 | `unlock.bat -Backup` | Back up recognized partitions with before/after hash verification. Requires root. |
 | `unlock.bat -Unlock` | Require an exact profile and original partition hashes, back up, then request typed confirmation before writing. |
 
-Add `-Serial YOUR_DEVICE_SERIAL` for multiple connected devices. Use `-Help` for help. Install ADB on PATH and authorize USB debugging. Backup and unlock modes require existing root and at least 50 percent battery.
+When more than one authorized ADB device is connected, inspection/backup/unlock prompts you to select one. You can also pass `-Serial YOUR_DEVICE_SERIAL` from the command line. Use `-Help` for help. Install ADB on PATH and authorize USB debugging. Backup and unlock modes require existing root and at least 50 percent battery.
 
 Backup mode recognizes unsuffixed and `_a`/`_b` names for `devinfo`, `abl`, `boot`, `init_boot`, `vbmeta`, `vendor_boot` and `recovery`. It never guesses block numbers. These backups are not necessarily a complete recovery package for every model. Unknown layouts stop without writes.
 
@@ -161,3 +161,5 @@ Backups and a device report are stored locally under `backups/`, excluded from G
 ### Adding another model
 
 See [profile contribution requirements](profiles/README.md). A new model needs its own firmware analysis and documented results before writes are supported. Copying a device name or current hashes into the catalog does not establish compatibility.
+
+The menu does not reboot devices to switch modes. Phones without ADB, working root, or recognizable `/dev/block/by-name` partitions may only support connection checks or identification. Samsung download mode and vendor-specific unlock approval tools are not implemented. Selecting Unlock still requires a matching reviewed profile; there is no all-device write mode.
