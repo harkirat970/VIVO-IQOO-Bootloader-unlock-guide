@@ -22,7 +22,7 @@ This uses dirty frag exploit to get root access first to unlock my I2217 on Andr
 
 | Operation | Result on this phone |
 | --- | --- |
-| Root access before unlocking | I used [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo). I did not record the exact app version/payload. |
+| Root access before unlocking | use [RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo). |
 | Changing the two inspected `devinfo` unlock flags | Written and verified; my phone reported unlocked/orange after recovery/setup. |
 
 ## Screenshots
