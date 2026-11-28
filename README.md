@@ -2,7 +2,7 @@
 
 **unlock the bootloader on my iQOO Neo 7 Pro (I2217) or other vivo/IQOO phones.**
 
-This uses dirty frag exploit to get root access firt to unlock my I2217 on Android 16. This guide covers the firmware I tested, I have only tested the device and build listed below; this is not a universal vivo unlock tool.
+This uses dirty frag exploit to get root access first to unlock my I2217 on Android 16. This guide covers the firmware I tested, I have only tested the device 
 
 <a href="https://t.me/Deadgroupchat2"><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Telegram_2019_Logo.svg" width="28" height="28" alt="Telegram"></a> **[Community support on Telegram](https://t.me/Deadgroupchat2)** · [Report a reproducible result](https://github.com/harkirat970/VIVO-IQOO-Bootloader-unlock-guide/issues/new?template=compatibility-report.md)
 
