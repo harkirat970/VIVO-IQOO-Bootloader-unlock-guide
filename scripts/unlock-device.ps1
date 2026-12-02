@@ -33,8 +33,17 @@ if ($ListProfiles) {
 }
 $script:writeAttempted = $false
 function Invoke-Adb([string[]]$Arguments) {
-    $output = & $script:adb -s $script:device @Arguments 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "ADB failed: $($output -join ' ')" }
+    # Windows PowerShell treats native stderr as ErrorRecord objects. ADB push
+    # and dd report successful progress there, so judge success by exit code.
+    $savedPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & $script:adb -s $script:device @Arguments 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $savedPreference
+    }
+    if ($exitCode -ne 0) { throw "ADB failed (exit $exitCode): $($output -join ' ')" }
     return (($output | ForEach-Object { "$_" }) -join "`n").Trim()
 }
 function Get-RemoteHash([string]$Partition) {
