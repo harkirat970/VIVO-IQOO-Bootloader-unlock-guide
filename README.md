@@ -169,6 +169,14 @@ Menu **7**, or `unlock.bat -Unlock -ExperimentalSharedBootloader`, allows a diff
 
 If ABL/devinfo differs, the script stops without writing. Do not disable those checks. This option does not add support for A/B layouts without the required unsuffixed partitions or for unrelated unlock schemes. It reboots automatically only after the write is verified; it never relocks. No successful other-model result is claimed.
 
+### Optional standard fastboot commands
+
+Menu **8** offers `fastboot flashing unlock` and `fastboot flashing unlock_critical` separately. The launcher also offers this menu after a verified profile-based write. These commands are optional, not an additional requirement after an already successful unlock. Put the phone in **bootloader fastboot mode** before using the menu; it does not switch modes automatically.
+
+The menu lists connected fastboot devices, asks you to select one if necessary, and requires a command-specific confirmation including the selected serial and `ERASE DATA`. Back up first: unlocking can erase data, and the phone may require physical confirmation. Critical unlock concerns bootloader-critical partitions. See the [Android bootloader unlocking documentation](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking).
+
+This sends standard bootloader commands; it does not apply the I2217 partition patch or claim compatibility with every vivo/iQOO device. An unsupported command or nonzero fastboot exit stops the operation without trying another unlock command. Verify the lock state afterward; command acceptance alone is not proof of success.
+
 ### Windows says “running scripts is disabled”
 
 Update `unlock.bat` to the latest version and restart it. Each script invocation now uses `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ...`; this applies only to that process. No administrator access or permanent execution-policy change is needed.
