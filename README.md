@@ -151,7 +151,7 @@ Backup mode recognizes unsuffixed and `_a`/`_b` names for `devinfo`, `abl`, `boo
 
 Unlock mode refuses unknown builds, ambiguous profiles, modified stock partitions, unexpected metadata layouts and mismatched candidate hashes. It does not infer compatibility from the brand, chipset or metadata header. There is no force option.
 
-The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags.
+The confirmation phrase includes the selected model, for example `UNLOCK I2217 ERASE DATA`. The current algorithm changes normal and critical unlock flags. After syncing and verifying the complete modified partition hash, the script automatically sends `adb reboot` to the selected phone. A failed write or hash check stops without rebooting. A successful reboot request does not confirm a successful boot or unlock; check Android/fastboot state afterward. If the reboot request fails after verification, check the connection and reboot manually rather than rerunning the unlock write.
 
 Backups and a device report are stored locally under `backups/`, excluded from Git. Keep a second copy. Do not upload raw partitions or personal device information. The launcher requests `RemoteSigned` for its child PowerShell process only. It does not persistently change CurrentUser or LocalMachine policy, and organization Group Policy still takes precedence.
 
@@ -167,7 +167,7 @@ Menu **7**, or `unlock.bat -Unlock -ExperimentalSharedBootloader`, allows a diff
 
 **Other models are untested. Matching ABL/devinfo does not guarantee a successful boot, intact data, or recoverability. A reset or bootloop is possible.** This option still requires root, at least 50 percent battery, all six required partition backups, a candidate metadata hash check and an explicit model-specific warning confirmation. It preserves the other device's own boot/vbmeta images rather than requiring the I2217 versions, and verifies they have not changed before writing.
 
-If ABL/devinfo differs, the script stops without writing. Do not disable those checks. This option does not add support for A/B layouts without the required unsuffixed partitions or for unrelated unlock schemes. It never reboots or relocks automatically. No successful other-model result is claimed.
+If ABL/devinfo differs, the script stops without writing. Do not disable those checks. This option does not add support for A/B layouts without the required unsuffixed partitions or for unrelated unlock schemes. It reboots automatically only after the write is verified; it never relocks. No successful other-model result is claimed.
 
 ### Windows says “running scripts is disabled”
 

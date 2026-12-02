@@ -1,4 +1,4 @@
-# Android inspection and profile-gated vivo/iQOO unlock. Never auto-reboots.
+# Android inspection and profile-gated vivo/iQOO unlock. Reboots after verified writes.
 [CmdletBinding()]
 param([switch]$Unlock, [switch]$ExperimentalSharedBootloader, [switch]$Backup, [switch]$ListProfiles, [string]$Serial, [switch]$Help)
 $ErrorActionPreference = 'Stop'
@@ -32,6 +32,7 @@ if ($ListProfiles) {
     exit 0
 }
 $script:writeAttempted = $false
+$script:writeVerified = $false
 function Invoke-Adb([string[]]$Arguments) {
     # Windows PowerShell treats native stderr as ErrorRecord objects. ADB push
     # and dd report successful progress there, so judge success by exit code.
@@ -173,6 +174,7 @@ try {
         exit 0
     }
     Write-Host 'This changes BOTH normal and critical unlock flags. It may require a factory reset.'
+    Write-Host 'After the write is verified, the phone will reboot automatically.'
     Write-Host 'Copy the backup folder to a second safe location now. A backup does not guarantee recovery.'
     $phrase = "UNLOCK $model ERASE DATA"
     if ($sharedMode) { $phrase = "EXPERIMENTAL $model I ACCEPT BOOT FAILURE AND DATA LOSS" }
@@ -199,12 +201,16 @@ try {
     Invoke-Adb @('shell','su','-c',"dd if=$remote of=/dev/block/by-name/devinfo bs=1 seek=13 count=2 conv=notrunc") | Write-Host
     Invoke-Adb @('shell','su','-c','sync') | Out-Null
     if ((Get-RemoteHash 'devinfo') -ne $profile.patchedHash) { throw 'POST-WRITE HASH MISMATCH' }
-    Write-Host 'Two-byte write verified. Phone has NOT been rebooted.'
-    Write-Host 'Unlock success is not confirmed until after reboot and inspection of Android/fastboot state.'
-    Write-Host 'Keep the backups. Read the recovery/reset notes in README before rebooting manually.'
+    $script:writeVerified = $true
+    Write-Host 'Two-byte write verified. Rebooting the selected phone...'
+    Invoke-Adb @('reboot') | Out-Null
+    Write-Host 'Reboot request sent. Unlock success still requires inspection of Android/fastboot state after boot.'
+    Write-Host 'Keep the backups. If recovery appears, follow the recovery/reset notes in README.'
 } catch {
     Write-Host "STOP: $($_.Exception.Message)" -ForegroundColor Red
-    if ($script:writeAttempted) {
+    if ($script:writeVerified) {
+        Write-Host 'The unlock write was verified, but the reboot request failed. Check the phone and ADB connection; do not rerun the unlock write.' -ForegroundColor Yellow
+    } elseif ($script:writeAttempted) {
         Write-Host 'A partition write was attempted. DO NOT REBOOT or relock. Keep this session and backups for diagnosis.' -ForegroundColor Red
     }
     exit 1

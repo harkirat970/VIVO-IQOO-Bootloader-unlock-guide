@@ -66,7 +66,8 @@ echo Install official Android Platform-Tools and compatible USB drivers.
 echo Enable USB debugging and authorize this PC for inspection.
 echo Backup/unlock needs existing root and at least 50 percent battery.
 echo Only the reviewed I2217 build currently has an unlock profile.
-echo No generic manufacturer unlock, relock or automatic reboot is provided.
+echo Unlock reboots automatically only after the write is verified.
+echo No generic manufacturer unlock or relock is provided.
 echo Read README.md and profiles\README.md for compatibility details.
 echo.
 echo CLI: unlock.bat -Serial YOUR_SERIAL -Backup
