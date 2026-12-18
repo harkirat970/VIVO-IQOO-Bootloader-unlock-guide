@@ -109,6 +109,8 @@ Compare the phone's hash with the PC copy. On PowerShell:
 
 In this test, the backed-up ABL was unpacked offline and the LinuxLoader ARM64 code was inspected. Its unlock predicates read offsets `0x0d` and `0x0e` from the metadata buffer. This was checked before the write, rather than inferred from the chip model.
 
+***The main unlock command***
+
 ```bash
 adb shell su -c "dd if=/data/local/tmp/unlock-flags.bin of=/dev/block/by-name/devinfo bs=1 seek=13 count=2 conv=notrunc"
 ```
