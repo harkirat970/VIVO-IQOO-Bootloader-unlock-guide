@@ -117,12 +117,11 @@ In this test, the backed-up ABL was unpacked offline and the LinuxLoader ARM64 c
 ```shell
 adb push unlock-flags.bin /data/local/tmp/unlock-flags.bin
 ```
-```shell
-adb shell su -c sync
-```
-
 ```bash
 adb shell su -c "dd if=/data/local/tmp/unlock-flags.bin of=/dev/block/by-name/devinfo bs=1 seek=13 count=2 conv=notrunc"
+```
+```shell
+adb shell su -c sync
 ```
 
 
