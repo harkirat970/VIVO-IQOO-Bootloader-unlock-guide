@@ -109,6 +109,11 @@ Compare the phone's hash with the PC copy. On PowerShell:
 
 In this test, the backed-up ABL was unpacked offline and the LinuxLoader ARM64 code was inspected. Its unlock predicates read offsets `0x0d` and `0x0e` from the metadata buffer. This was checked before the write, rather than inferred from the chip model.
 
+```bash
+adb shell su -c "dd if=/data/local/tmp/unlock-flags.bin of=/dev/block/by-name/devinfo bs=1 seek=13 count=2 conv=notrunc"
+```
+
+
 ### 4. Understand the change that was tested
 
 On this particular device, the tested change set bytes `0x0d` and `0x0e` of `devinfo` from `00` to `01`. The second flag concerns critical-partition unlocking, so this is broader than changing a display label. The complete file was read back and compared with the expected modified hash before rebooting.
