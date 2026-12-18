@@ -123,7 +123,7 @@ adb shell su -c "dd if=/data/local/tmp/unlock-flags.bin of=/dev/block/by-name/de
 ```shell
 adb shell su -c sync
 ```
-
+reboot the device 
 
 ### 4. Understand the change that was tested
 
